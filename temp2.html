@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature_Converter</title>
+    <style>
+        body{
+            background: linear-gradient(to right,#21678d,#ff6b6b,#a3d29c);
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .name{
+            background-color: black;
+            width: 90%;
+            max-width: 500px;
+            opacity: .8;
+            backdrop-filter: blur(12px);
+            border-radius: 13px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        h1{
+            text-align: center;
+            color: #21678d;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .name span{
+            color: #ff6b6b;
+        }
+        .main{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .main input{
+            height: 50px;
+            width: 100%;
+            max-width: 300px;
+            border-radius: 25px;
+            box-shadow: 3px 3px 5px #58587d;
+            border: none;
+            padding: 0 20px;
+            font-size: 18px;
+            outline: none;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .main input:hover{
+            cursor: pointer;
+            background: #398567;
+            border: none;
+            transform: translateY(-2px);
+        }
+        .main input:focus{
+            background: #a3d29c;
+            transform: translateY(-2px);
+        }
+        .main input::placeholder {
+            color: #121234;
+            font-size: 18px;
+            font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+        }
+        .conversion{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+        .conversion-row{
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            justify-content: center;
+        }
+        select{
+            height: 50px;
+            min-width: 120px;
+            border-radius: 25px;
+            border: none;
+            font-size: 16px;
+            font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+            background: linear-gradient(to right,#21678d,#ff6b6b,#a3d29c);
+            color: white;
+            padding: 0 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        select:hover{
+            transform: scale(1.05);
+        }
+        select option{
+            background: #333;
+            color: white;
+        }
+        .connect p{
+            color: white;
+            font-size: 23px;
+            font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .result h1{
+            text-align: center;
+            margin-top: 30px;
+            font-size: 1.3em;
+            color: beige;
+            min-height: 40px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        @media (max-width: 600px) {
+            .conversion-row {
+                flex-direction: column;
+            }
+            .name {
+                margin: 20px;
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="name">
+        <h1>TEMPERATURE <span>CONVERTER</span></h1>
+        <div class="main">
+            <input type="number" id="tempInput" placeholder="Enter temperature" step="any">
+            
+            <div class="conversion">
+                <div class="conversion-row">
+                    <select id="fromUnit">
+                        <option value="celsius">Celsius (°C)</option>
+                        <option value="fahrenheit">Fahrenheit (°F)</option>
+                        <option value="kelvin">Kelvin (K)</option>
+                    </select>
+                    
+                    <div class="connect">
+                        <p>TO</p>
+                    </div>
+                    
+                    <select id="toUnit">
+                        <option value="fahrenheit">Fahrenheit (°F)</option>
+                        <option value="celsius">Celsius (°C)</option>
+                        <option value="kelvin">Kelvin (K)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="result" id="result">
+                <h1>Enter a temperature to convert</h1>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function convertTemperature() {
+            const input = document.getElementById('tempInput').value;
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const result = document.getElementById('result');
+            result.className = 'result';      
+            if (!input) {
+                result.innerHTML = '<h1>Enter a temperature to convert</h1>';
+                return;
+            }
+            const temp = parseFloat(input);
+            if (isNaN(temp)) {
+                result.innerHTML = '<h1>Please enter a valid number</h1>';
+                result.className = 'result error';
+                return;
+            }
+            if (fromUnit === toUnit) {
+                result.innerHTML = `<h1>${temp}° = ${temp}° (Same unit)</h1>`;
+                result.className = 'result success';
+                return;
+            }
+            let convertedTemp;
+            let error = null;
+            let tempInCelsius;
+            switch(fromUnit) {
+                case 'celsius':
+                    tempInCelsius = temp;
+                    if (temp < -273.15) {
+                        error = 'Temperature cannot be below absolute zero (-273.15°C)';
+                    }
+                    break;
+                case 'fahrenheit':
+                    tempInCelsius = (temp - 32) * 5/9;
+                    if (tempInCelsius < -273.15) {
+                        error = 'Temperature cannot be below absolute zero (-459.67°F)';
+                    }
+                    break;
+                case 'kelvin':
+                    if (temp < 0) {
+                        error = 'Kelvin temperature cannot be negative';
+                    }
+                    tempInCelsius = temp - 273.15;
+                    break;
+            }
+            
+            if (error) {
+                result.innerHTML = `<h1>${error}</h1>`;
+                result.className = 'result error';
+                return;
+            }
+            switch(toUnit) {
+                case 'celsius':
+                    convertedTemp = tempInCelsius;
+                    break;
+                case 'fahrenheit':
+                    convertedTemp = (tempInCelsius * 9/5) + 32;
+                    break;
+                case 'kelvin':
+                    convertedTemp = tempInCelsius + 273.15;
+                    break;
+            }
+            const getUnitSymbol = (unit) => {
+                switch(unit) {
+                    case 'celsius': return '°C';
+                    case 'fahrenheit': return '°F';
+                    case 'kelvin': return 'K';
+                }
+            };
+            
+            const fromSymbol = getUnitSymbol(fromUnit);
+            const toSymbol = getUnitSymbol(toUnit);
+            
+            result.innerHTML = `<h1>${temp}${fromSymbol} = ${convertedTemp.toFixed(2)}${toSymbol}</h1>`;
+            result.className = 'result success';
+        }
+        document.getElementById('tempInput').addEventListener('input', convertTemperature);
+        document.getElementById('fromUnit').addEventListener('change', convertTemperature);
+        document.getElementById('toUnit').addEventListener('change', convertTemperature);
+        document.getElementById('tempInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                convertTemperature();
+            }
+        });
+        document.getElementById('fromUnit').addEventListener('change', function() {
+            convertTemperature();
+        });
+        document.getElementById('toUnit').addEventListener('change', function() {
+            convertTemperature();
+        });
+    </script>
+</body>
+</html>
